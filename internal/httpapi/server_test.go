@@ -255,6 +255,18 @@ func TestConvertHTMLRequiresTheAPIKey(t *testing.T) {
 	}
 }
 
+func TestConvertHTMLAcceptsTheAPIKeyFallbackHeader(t *testing.T) {
+	env := newTestEnv(t, Config{}, newFakeRenderer())
+
+	resp := env.post(t, workflowFields(), func(r *http.Request) {
+		r.Header.Del("x-api-key")
+		r.Header.Set("api-key", "test-key")
+	})
+	if resp.StatusCode != http.StatusOK {
+		t.Fatalf("status = %d, want 200 through the api-key header alias", resp.StatusCode)
+	}
+}
+
 func TestConvertHTMLRejectsBadParameters(t *testing.T) {
 	env := newTestEnv(t, Config{}, newFakeRenderer())
 

@@ -27,7 +27,7 @@ Only the URL of the HTTP node changes. Everything else — status codes, the
 
 ### `POST /v1/pdf/convert/from/html`
 
-Header `x-api-key: <PDFGEN_API_KEY>`.
+Header `x-api-key: <PDFGEN_API_KEY>`. The alias `api-key` is accepted too.
 
 Body: `application/x-www-form-urlencoded` (what pdf.co and n8n use),
 `multipart/form-data`, or `application/json` with the same field names.
@@ -71,12 +71,15 @@ Error (any non 200):
 | 400 | `invalid_<field>` | A parameter could not be parsed. |
 | 400 | `async_not_supported` | `async=true`. |
 | 400 | `invalid_body` | The body is not parseable in its declared encoding. |
+| 400 | `invalid_request` | The body could not be read at all. |
 | 401 | `unauthorized` | Missing or wrong `x-api-key`. |
 | 404 | `file_not_found` | The download link expired or never existed. |
 | 413 | `body_too_large` | Body over `PDFGEN_MAX_BODY_BYTES`. |
 | 415 | `unsupported_media_type` | Content-Type outside the three supported encodings. |
+| 415 | `invalid_content_type` | The Content-Type header cannot be parsed. |
 | 500 | `render_failed` | Chromium failed to print. |
 | 500 | `store_failed` | The PDF could not be published for download. |
+| 500 | `internal_error` | The request handler failed unexpectedly. |
 | 503 | `busy` | `PDFGEN_MAX_CONCURRENCY` renders already running; `Retry-After: 5`. |
 | 503 | `browser_unavailable` | `/healthz` when no browser is attached. |
 | 504 | `render_timeout` | The render exceeded `PDFGEN_RENDER_TIMEOUT`. |
