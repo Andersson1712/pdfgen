@@ -1,0 +1,22 @@
+# Build output
+/pdfgen
+/out/
+/dist/
+
+# Version control and local state
+.git
+.gitignore
+.atl/
+odd/
+
+# Secrets: the API key comes from the environment, never from the build context
+.env
+.env.*
+*.json
+
+# Documentation and developer tooling are not needed inside the image
+README.md
+Makefile
+testdata/
+Dockerfile
+docker-compose.yml

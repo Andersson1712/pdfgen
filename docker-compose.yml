@@ -1,0 +1,45 @@
+name: pdfgen
+
+services:
+  pdfgen:
+    build:
+      context: .
+      args:
+        VERSION: ${VERSION:-dev}
+    image: pdfgen:${VERSION:-dev}
+    restart: unless-stopped
+    ports:
+      - "${PDFGEN_PORT:-8080}:8080"
+    environment:
+      # Compose interpolates these from the shell or from a .env file you create
+      # next to this compose file. The key is required, so a missing one stops
+      # the stack instead of starting an open service.
+      PDFGEN_API_KEY: "${PDFGEN_API_KEY:?set PDFGEN_API_KEY in your environment or in .env}"
+      PDFGEN_ADDR: ":8080"
+      PDFGEN_CHROME_PATH: "/usr/bin/chromium"
+      PDFGEN_CHROME_NO_SANDBOX: "${PDFGEN_CHROME_NO_SANDBOX:-true}"
+      PDFGEN_MAX_CONCURRENCY: "${PDFGEN_MAX_CONCURRENCY:-2}"
+      PDFGEN_RENDER_TIMEOUT: "${PDFGEN_RENDER_TIMEOUT:-30s}"
+      PDFGEN_ASSET_WAIT: "${PDFGEN_ASSET_WAIT:-5s}"
+      PDFGEN_FILE_TTL: "${PDFGEN_FILE_TTL:-15m}"
+      PDFGEN_FILE_MAX_BYTES: "${PDFGEN_FILE_MAX_BYTES:-268435456}"
+      PDFGEN_MAX_BODY_BYTES: "${PDFGEN_MAX_BODY_BYTES:-5242880}"
+      PDFGEN_PUBLIC_BASE_URL: "${PDFGEN_PUBLIC_BASE_URL:-}"
+      PDFGEN_LOG_LEVEL: "${PDFGEN_LOG_LEVEL:-info}"
+    # Chromium crashes with the default 64 MB of shared memory.
+    shm_size: "1gb"
+    deploy:
+      resources:
+        limits:
+          memory: 2g
+    healthcheck:
+      test: ["CMD", "/usr/local/bin/pdfgen", "-healthcheck"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

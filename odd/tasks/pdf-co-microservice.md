@@ -61,3 +61,25 @@ Service: Go HTTP microservice that converts HTML to PDF and replaces the
   `@page { size: A4 portrait; margin: 15mm }` while the pdf.co call requests
   Letter with 5px margins. pdf.co's `paperSize` wins today; the service keeps
   that behaviour (CSS page size only wins when `preferCSSPageSize` is set).
+- **L5 (evidence)** — End to end run of the built binary with Chromium
+  141 (`/snap/bin/chromium`), listening on 127.0.0.1:18080, with the exact
+  parameters of the `generacion de pdf` node and
+  `testdata/comprobante-pago.html`: `200` in 2.58 s, response
+  `{"url":"http://127.0.0.1:18080/files/<id>.pdf","name":"Comprobante de
+  Pago.pdf","error":false,"status":200,"duration":2581,"expiresIn":120}`.
+  The download answered `200 application/pdf` with
+  `Content-Disposition: inline; filename="Comprobante de Pago.pdf"`, 541 679
+  bytes, header `%PDF-1.4`, trailer `%%EOF`, `/MediaBox [0 0 612 792]`
+  (Letter), `/Count 1` page. Rendered to PNG at 60 dpi the receipt matches the
+  template: remote logo loaded, blue accent bar, card shadows, green
+  `LIQUIDADO` pill (print backgrounds preserved), `$1500.00`, the sample
+  client, service and date.
+- **L6 (evidence)** — Same run: `401 unauthorized` without the key,
+  `400 async_not_supported` for `async=true`, `404 file_not_found` for an
+  unknown file id, `-healthcheck` exit code 0, and no `ERROR` lines in the
+  structured log.
+- **L7 (evidence)** — `go vet ./...` clean, `gofmt -l .` clean,
+  `go test ./...` green (config, pdfgen, filestore, httpapi), and the three
+  Chromium integration tests green at 60 s render timeout: A4 landscape
+  `/MediaBox` 841.9x595.3 and the receipt on one Letter page of at least 8 KiB.
+  `-race` was not available: the machine has no `gcc` for cgo.
