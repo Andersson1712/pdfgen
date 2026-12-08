@@ -34,12 +34,12 @@ Service: Go HTTP microservice that converts HTML to PDF and replaces the
 
 | ID | Specs | Route | Commit |
 | --- | --- | --- | --- |
-| T1 | S2, S7 | inline: module, config loader, PDF option parsing | work unit 1 |
-| T2 | S4, S6 | inline: chromedp renderer engine | work unit 2 |
-| T3 | S3 | inline: in-memory PDF store with TTL | work unit 2 |
-| T4 | S1, S3, S8 | inline: HTTP API, auth, limits, handlers | work unit 3 |
-| T5 | S1..S8 | inline: container, compose, README, testdata | work unit 4 |
-| T6 | all | inline: build, vet, unit + Chromium render check | — |
+| T1 | S2, S7 | inline: module, config loader, PDF option parsing | `da82529` |
+| T2 | S4, S6 | inline: chromedp renderer engine | `4eb2c89` |
+| T3 | S3 | inline: in-memory PDF store with TTL | `4eb2c89` |
+| T4 | S1, S3, S8 | inline: HTTP API, auth, limits, handlers | `20cb4c3` |
+| T5 | S1..S8 | inline: container, compose, README, testdata | `1a43453` |
+| T6 | all | inline: build, vet, unit + Chromium render check | `293eafe` |
 
 ## Log
 
@@ -83,3 +83,24 @@ Service: Go HTTP microservice that converts HTML to PDF and replaces the
   Chromium integration tests green at 60 s render timeout: A4 landscape
   `/MediaBox` 841.9x595.3 and the receipt on one Letter page of at least 8 KiB.
   `-race` was not available: the machine has no `gcc` for cgo.
+- **L8 (verification)** — Independent read-only verification (gentle-ai-verify)
+   reported PASS on S1 to S8 with no blocker, having re-run build, vet, gofmt,
+  the unit suite and three real Chromium renders, and having probed a live
+  instance: refusing to start without a key, 401 for a wrong key, no CRLF
+  injection through `name`, `../../etc/passwd` resolving to `passwd.pdf`, 413
+  over the body limit, 503 `busy` plus `Retry-After` with one slot,
+  `X-Forwarded-Proto: javascript` falling back to `http`, 404 for an unknown
+  file id, `-healthcheck` exit 0 and exit 0 on SIGTERM.
+  Its advisories were fixed in `293eafe` (the README error table was missing
+  `invalid_content_type`, `invalid_request` and `internal_error`, and the
+  `api-key` header alias was neither documented nor covered), or accepted as
+  notes: `crypto/subtle.ConstantTimeCompare` still leaks the key length, which
+  is standard Go practice and not exploitable here.
+- **L9 (review switch)** — `gentle-ai review mode status` reads on.
+  `gentle_review` assess over the committed range `da82529..HEAD` returned
+  `risk: medium`, `nativeRisk: medium`, `reviewDue: false`,
+  `reviewDueReason: under_budget`, 16 paths and 3350 changed lines, so no
+  native review transaction was started.
+- **L10 (limitation)** — `-race` could not run: the machine has no C compiler
+  for cgo. The concurrency paths (semaphore, store under mutex) are covered by
+  ordinary tests only.
