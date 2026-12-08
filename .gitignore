@@ -1,0 +1,19 @@
+# Build output
+/pdfgen
+/dist/
+/out/
+
+# Local configuration, never committed: holds API keys and host specific values
+.env
+.env.*
+*.env
+
+# The n8n export used as the reverse engineering reference contains live
+# API keys (pdf.co and two Evolution instances). Keep it out of git.
+Envio Comprobante de Pago.json
+
+# Editor and OS noise
+.DS_Store
+*.swp
+.idea/
+.vscode/
