@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comprobante de Pago - Cable Diversi&oacute;n S.A.</title>
+
+  <style>
+    :root {
+      --fb-primary: #1877F2;
+      --fb-primary-hover: #166fe5;
+      --fb-dark: #050505;
+      --fb-text-secondary: #65676B;
+      --fb-bg: #F0F2F5;
+      --fb-card-bg: #FFFFFF;
+      --fb-border: #E4E6EB;
+      --fb-border-light: #F2F3F5;
+      --fb-accent-soft: rgba(24, 119, 242, 0.08);
+
+      /* Dimensiones A4: Hoja A4 = 210mm x 297mm. El 80% del ancho equivale a 168mm */
+      --a4-width-80: 168mm;
+      --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --shadow-main: 0 12px 36px rgba(0, 0, 0, 0.08), 0 2px 10px rgba(0, 0, 0, 0.04);
+      --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.02);
+      --radius-ticket: 20px;
+      --radius-card: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-family);
+      background-color: var(--fb-bg);
+      color: var(--fb-dark);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 40px 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    .receipt-wrapper {
+      width: 100%;
+      max-width: var(--a4-width-80);
+      background: var(--fb-card-bg);
+      border-radius: var(--radius-ticket);
+      box-shadow: var(--shadow-main);
+      border: 1px solid var(--fb-border);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .receipt-header {
+      padding: 36px 32px 20px 32px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .logo-container {
+      width: 90px;
+      height: 90px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      overflow: hidden;
+      background: #0C1322;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.12);
+    }
+
+    .logo-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .company-name {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--fb-dark);
+      letter-spacing: -0.01em;
+      line-height: 1.25;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .receipt-subtitle {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--fb-text-secondary);
+      text-transform: uppercase;
+    }
+
+    .amount-section {
+      padding: 10px 32px 14px 32px;
+    }
+
+    .amount-card {
+      position: relative;
+      background: #FFFFFF;
+      border: 1px solid var(--fb-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      padding: 26px 20px 22px 20px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .amount-card-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 6px;
+      background-color: var(--fb-primary);
+    }
+
+    .amount-value {
+      display: block;
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #1c1e21;
+      line-height: 1.05;
+      margin-top: 4px;
+    }
+
+    .amount-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      color: var(--fb-text-secondary);
+      text-transform: uppercase;
+      margin-top: 10px;
+    }
+
+    .summary-section {
+      padding: 10px 32px 24px 32px;
+    }
+
+    .summary-card {
+      background: #FFFFFF;
+      border: 1px solid var(--fb-border);
+      border-radius: var(--radius-card);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .summary-body {
+      padding: 26px 28px;
+    }
+
+    .summary-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--fb-dark);
+      margin-bottom: 22px;
+    }
+
+    .details-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .icon-wrapper {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background-color: var(--fb-accent-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--fb-primary);
+      flex-shrink: 0;
+    }
+
+    .icon-wrapper svg {
+      width: 19px;
+      height: 19px;
+      fill: currentColor;
+    }
+
+    .detail-content {
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .detail-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--fb-text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .detail-value {
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--fb-dark);
+      line-height: 1.35;
+      word-break: break-word;
+    }
+
+    .payment-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .status-pill {
+      font-size: 0.7rem;
+      font-weight: 700;
+      background: #EBF7EE;
+      color: #1F883D;
+      border: 1px solid #C4EDCD;
+      padding: 3px 9px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .summary-footer {
+      background-color: #FAFBFD;
+      border-top: 1px solid var(--fb-border);
+      padding: 16px 28px;
+      text-align: center;
+    }
+
+    .reference-text {
+      font-size: 0.82rem;
+      color: var(--fb-text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .reference-text strong {
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #4B4C4F;
+    }
+
+    .reference-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-weight: 700;
+      color: var(--fb-dark);
+      letter-spacing: 0.03em;
+      user-select: all;
+    }
+
+    .receipt-footer {
+      padding: 4px 32px 28px 32px;
+      text-align: center;
+    }
+
+    .footer-note {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: #8A8D91;
+    }
+
+    .actions-bar {
+      margin-top: 24px;
+      width: 100%;
+      max-width: var(--a4-width-80);
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-print {
+      width: 100%;
+      background-color: var(--fb-primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 14px 24px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border-radius: 12px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      box-shadow: 0 4px 14px rgba(24, 119, 242, 0.28);
+      transition: background-color 0.2s ease, transform 0.1s ease;
+    }
+
+    .btn-print:hover {
+      background-color: var(--fb-primary-hover);
+    }
+
+    .btn-print:active {
+      transform: scale(0.99);
+    }
+
+    .btn-print svg {
+      width: 19px;
+      height: 19px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2;
+    }
+
+    @page {
+      size: A4 portrait;
+      margin: 15mm auto;
+    }
+
+    @media print {
+      html, body {
+        background: #FFFFFF !important;
+        padding: 0 !important;
+        margin: 0 !important;
+        width: 100% !important;
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+      }
+
+      .actions-bar {
+        display: none !important;
+      }
+
+      .receipt-wrapper {
+        box-shadow: none !important;
+        border: 1px solid #D0D4DC !important;
+        width: var(--a4-width-80) !important;
+        max-width: var(--a4-width-80) !important;
+        margin: 0 auto !important;
+        page-break-inside: avoid !important;
+      }
+
+      .amount-card-bar {
+        background-color: #1877F2 !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+
+      .icon-wrapper {
+        background-color: #EBF3FF !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+
+      .status-pill {
+        background-color: #EBF7EE !important;
+        border: 1px solid #C4EDCD !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+
+      .summary-footer {
+        background-color: #F8F9FA !important;
+        -webkit-print-color-adjust: exact !important;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <main class="receipt-wrapper">
+    
+    <!-- Encabezado con Logotipo Oficial e Información Institucional -->
+    <header class="receipt-header">
+      <div class="logo-container">
+        <img 
+          src="https://cobro-facil.vercel.app/icons/icon-192x192.png" 
+          alt="Logotipo Cable Diversión" 
+          class="logo-img"
+          loading="eager"
+        />
+      </div>
+
+      <h1 class="company-name">Cable Diversi&oacute;n S.A.</h1>
+      <p class="receipt-subtitle">Comprobante de Pago</p>
+    </header>
+
+    <!-- Sección de Monto Total -->
+    <section class="amount-section">
+      <div class="amount-card">
+        <div class="amount-card-bar"></div>
+        <span class="amount-value">$1500.00</span>
+        <span class="amount-label">Total Pagado</span>
+      </div>
+    </section>
+
+    <!-- Sección de Resumen Detallado -->
+    <section class="summary-section">
+      <div class="summary-card">
+        
+        <div class="summary-body">
+          <h2 class="summary-title">Resumen del Pago</h2>
+
+          <ul class="details-list">
+            <!-- Fila: Cliente -->
+            <li class="detail-item">
+              <div class="icon-wrapper">
+                <svg viewBox="0 0 24 24">
+                  <path d="M12 12c2.7 0 4.8-2.1 4.8-4.8S14.7 2.4 12 2.4 7.2 4.5 7.2 7.2 9.3 12 12 12zm0 2.4c-3.2 0-9.6 1.6-9.6 4.8v2.4h19.2v-2.4c0-3.2-6.4-4.8-9.6-4.8z"/>
+                </svg>
+              </div>
+              <div class="detail-content">
+                <span class="detail-label">Cliente:</span>
+                <span class="detail-value">Mar&iacute;a Gonz&aacute;lez</span>
+              </div>
+            </li>
+
+            <!-- Fila: Servicio -->
+            <li class="detail-item">
+              <div class="icon-wrapper">
+                <svg viewBox="0 0 24 24">
+                  <path d="M21 3H3c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h5v2h8v-2h5c1.1 0 1.99-.9 1.99-2L23 5c0-1.1-.9-2-2-2zm0 14H3V5h18v12z"/>
+                </svg>
+              </div>
+              <div class="detail-content">
+                <span class="detail-label">Servicio:</span>
+                <span class="detail-value">Internet 100 Mbps</span>
+              </div>
+            </li>
+
+            <!-- Fila: Fecha de Pago -->
+            <li class="detail-item">
+              <div class="icon-wrapper">
+                <svg viewBox="0 0 24 24">
+                  <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM7 11h5v5H7z"/>
+                </svg>
+              </div>
+              <div class="detail-content">
+                <span class="detail-label">Fecha de Pago:</span>
+                <span class="detail-value">08/12/2025</span>
+              </div>
+            </li>
+
+            <!-- Fila: Método de Pago -->
+            <li class="detail-item">
+              <div class="icon-wrapper">
+                <svg viewBox="0 0 24 24">
+                  <path d="M20 4H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/>
+                </svg>
+              </div>
+              <div class="detail-content">
+                <span class="detail-label">Método de Pago:</span>
+                <div class="payment-badge">
+                  <span class="detail-value">Efectivo</span>
+                  <span class="status-pill">Liquidado</span>
+                </div>
+              </div>
+            </li>
+          </ul>
+        </div>
+
+        <!-- Franja inferior de Referencia -->
+        <div class="summary-footer">
+          <p class="reference-text">
+            <strong>Referencia:</strong>
+            <span class="reference-code">manual</span>
+          </p>
+        </div>
+
+      </div>
+    </section>
+
+    <footer class="receipt-footer">
+      <p class="footer-note">Comprobante emitido electrónicamente</p>
+    </footer>
+
+  </main>
+</body>
+</html>
