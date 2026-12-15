@@ -133,7 +133,52 @@ the image.
 | `PDFGEN_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error`. |
 
 The service refuses to start when `PDFGEN_API_KEY` is empty and
-`PDFGEN_ALLOW_NO_AUTH` is not `true`.
+`PDFGEN_ALLOW_NO_AUTH` is not `true`. `.env.example` lists every variable with a
+safe default; copy it to `.env` and fill in `PDFGEN_API_KEY`.
+
+## Deploy on Coolify
+
+The service is one container (Go binary plus Chromium); it needs no database
+and no volume, because generated PDFs live in memory until `PDFGEN_FILE_TTL`
+expires.
+
+### Application with the Dockerfile build pack
+
+1. In Coolify create **New resource → Application** from this Git repository,
+   branch `main`.
+2. Build pack: **Dockerfile** (`/Dockerfile`, base directory `/`).
+3. Ports exposes: `8080`.
+4. Health check: HTTP `GET /healthz` on port `8080` (the image also carries a
+   Docker `HEALTHCHECK` on the same endpoint).
+5. Set the environment variables:
+   - `PDFGEN_API_KEY` — required; shared secret callers send in `x-api-key`.
+   - `PDFGEN_PUBLIC_BASE_URL` — public `https://` URL of the app, without a
+     trailing slash. When empty the download link is built from the request
+     `Host` header, which breaks behind some proxies.
+   - `PDFGEN_CHROME_FLAGS=--disable-dev-shm-usage` — recommended when the
+     platform keeps the default 64 MB `/dev/shm`; Chromium can crash on large
+     pages without it.
+   - `PDFGEN_MAX_CONCURRENCY=2` — good starting point on a 2 GB instance.
+6. Deploy and check that `https://<domain>/healthz` returns
+   `{"status":"ok","browser":"ok",...}`. A `503 browser_unavailable` means
+   Chromium did not start; check the container logs and take a look at the
+   `/dev/shm` note above.
+
+### Docker Compose resource
+
+`docker-compose.yml` is ready for Coolify: it builds the same Dockerfile, sets
+`shm_size: 1gb`, a 2 GB memory limit, a Docker healthcheck and every `PDFGEN_*`
+variable. Use **New resource → Docker Compose** from the repository, set
+`PDFGEN_API_KEY` and `PDFGEN_PUBLIC_BASE_URL` in the resource environment, and
+map the proxy to port `8080`. With `shm_size: 1gb` the
+`--disable-dev-shm-usage` flag is not needed.
+
+### After deploy
+
+Point the n8n `generacion de pdf` node to
+`https://<domain>/v1/pdf/convert/from/html`, replace its `x-api-key` header
+with `PDFGEN_API_KEY`, and leave the body and the following nodes untouched.
+The container needs outbound HTTPS for the remote logo in the receipt template.
 
 ## Running it
 
