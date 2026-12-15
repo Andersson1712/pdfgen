@@ -166,12 +166,19 @@ expires.
 
 ### Docker Compose resource
 
-`docker-compose.yml` is ready for Coolify: it builds the same Dockerfile, sets
-`shm_size: 1gb`, a 2 GB memory limit, a Docker healthcheck and every `PDFGEN_*`
-variable. Use **New resource → Docker Compose** from the repository, set
-`PDFGEN_API_KEY` and `PDFGEN_PUBLIC_BASE_URL` in the resource environment, and
-map the proxy to port `8080`. With `shm_size: 1gb` the
-`--disable-dev-shm-usage` flag is not needed.
+`docker-compose.yml` is ready for Coolify: it builds the same Dockerfile,
+exposes port `8080` only on the internal Docker network, sets `shm_size: 1gb`,
+a 2 GB memory limit, a Docker healthcheck and every `PDFGEN_*` variable. Use
+**New resource → Docker Compose** from the repository, set `PDFGEN_API_KEY` and
+`PDFGEN_PUBLIC_BASE_URL` in the resource environment, then open **Domains →
+Add domain**, choose the `pdfgen` service and enter the public URL with the
+internal port as the suffix, for example `https://pdfgen.example.com:8080`.
+The public URL never shows `:8080`; the suffix only tells the Coolify proxy
+which container port receives the request.
+
+Do not add a `ports:` entry: it would bind host port 8080 on the server and fail
+with `port is already allocated` when something else already uses it. With
+`shm_size: 1gb` the `--disable-dev-shm-usage` flag is not needed.
 
 ### After deploy
 
@@ -186,8 +193,11 @@ The container needs outbound HTTPS for the remote logo in the receipt template.
 
 ```sh
 export PDFGEN_API_KEY="$(openssl rand -hex 32)"
-docker compose up --build
+docker compose -f docker-compose.yml -f docker-compose.local.yml up --build
 ```
+
+`docker-compose.local.yml` publishes port `8080` on the host; the base
+`docker-compose.yml` keeps the port internal for Coolify's proxy.
 
 Compose also reads a `.env` file next to `docker-compose.yml` if you prefer one;
 create it yourself, it is ignored by git.

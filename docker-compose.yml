@@ -8,8 +8,11 @@ services:
         VERSION: ${VERSION:-dev}
     image: pdfgen:${VERSION:-dev}
     restart: unless-stopped
-    ports:
-      - "${PDFGEN_PORT:-8080}:8080"
+    # Coolify routes through its proxy on the internal Docker network; publishing
+    # a host port here would collide with whatever already listens on 8080 on
+    # the server. For local use see docker-compose.local.yml.
+    expose:
+      - "8080"
     environment:
       # Compose interpolates these from the shell or from a .env file you create
       # next to this compose file. The key is required, so a missing one stops
@@ -17,6 +20,7 @@ services:
       PDFGEN_API_KEY: "${PDFGEN_API_KEY:?set PDFGEN_API_KEY in your environment or in .env}"
       PDFGEN_ADDR: ":8080"
       PDFGEN_CHROME_PATH: "/usr/bin/chromium"
+      PDFGEN_CHROME_FLAGS: "${PDFGEN_CHROME_FLAGS:-}"
       PDFGEN_CHROME_NO_SANDBOX: "${PDFGEN_CHROME_NO_SANDBOX:-true}"
       PDFGEN_MAX_CONCURRENCY: "${PDFGEN_MAX_CONCURRENCY:-2}"
       PDFGEN_RENDER_TIMEOUT: "${PDFGEN_RENDER_TIMEOUT:-30s}"
